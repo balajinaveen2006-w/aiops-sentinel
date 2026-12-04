@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="enterprise-card mb-4">
+  <div class="card-header">Trigger 7-Agent LangGraph Workflow on Recent Telemetry</div>
+  <div class="card-body">
+    <form method="post" class="row g-3 align-items-end" data-loading="true">
+      {% csrf_token %}
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">Select Application</label>
+        <select name="application_id" class="form-select">
+          {% for app in applications %}
+            <option value="{{ app.id }}">{{ app.name }} ({{ app.environment }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-play-circle me-1"></i>Run 7-Agent LangGraph Pipeline</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="enterprise-card h-100">
+      <div class="card-header">Detected Statistical &amp; IsolationForest Anomalies</div>
+      <div class="list-group list-group-flush small">
+        {% for a in anomalies %}
+        <div class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <strong class="text-danger">{{ a.anomaly_type }}</strong>
+            <span class="badge bg-dark">Score: {{ a.anomaly_score }}</span>
+          </div>
+          <div class="text-muted">{{ a.application.name }} | Z={{ a.z_score }} | IF={{ a.iforest_score }}</div>
+          <div class="mt-1">{{ a.summary }}</div>
+        </div>
+        {% empty %}
+        <div class="p-4 text-center text-muted">No anomalies detected yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="enterprise-card h-100">
+      <div class="card-header">LangGraph Multi-Agent Execution Trace (7 Agents)</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0 small">
+          <thead class="table-light">
+            <tr><th>Run ID</th><th>Step / Agent</th><th>Status</th><th>Output Summary</th><th>ms</th></tr>
+          </thead>
+          <tbody>
+            {% for ex in executions %}
+            <tr>
+              <td><code>{{ ex.run_id }}</code></td>
+              <td><strong>{{ ex.step_order }}. {{ ex.agent_name }}</strong></td>
+              <td><span class="badge bg-success">{{ ex.status }}</span></td>
+              <td>{{ ex.output_summary|truncatechars:85 }}</td>
+              <td>{{ ex.duration_ms }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center py-4 text-muted">No agent executions yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

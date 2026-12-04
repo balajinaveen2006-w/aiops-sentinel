@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="enterprise-card mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">Inspect Incident Root Cause Ranking</label>
+        <select name="incident_id" class="form-select">
+          {% for inc in incidents %}
+            <option value="{{ inc.id }}" {% if selected_incident and selected_incident.id == inc.id %}selected{% endif %}>
+              {{ inc.incident_code }} — {{ inc.application.name }} ({{ inc.severity }}, Priority {{ inc.priority_score }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-primary">Load RCA Ranking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if selected_incident %}
+<div class="enterprise-card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>{{ selected_incident.incident_code }} — {{ selected_incident.title }}</span>
+    <span class="badge bg-primary">WTC-IPRCR Priority: {{ selected_incident.priority_score }}/100</span>
+  </div>
+  <div class="card-body">
+    <pre class="bg-light p-3 rounded border small mb-0">{{ selected_incident.description }}</pre>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for c in candidates %}
+  <div class="col-12">
+    <div class="enterprise-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><strong>Rank #{{ c.rank }}</strong> — {{ c.probable_cause_category }} (Service: <code>{{ c.service_name }}</code>)</span>
+        <span class="badge bg-success">Confidence: {{ c.confidence_score|floatformat:2 }}</span>
+      </div>
+      <div class="card-body small">
+        <p class="mb-2"><strong>Normalized Event Template:</strong> <code>{{ c.template }}</code></p>
+        <div class="row g-2 mb-3">
+          <div class="col-md-3"><div class="p-2 bg-light rounded">Temporal Precedence: <strong>{{ c.precedence_score }}</strong></div></div>
+          <div class="col-md-3"><div class="p-2 bg-light rounded">Severity Share: <strong>{{ c.severity_share }}</strong></div></div>
+          <div class="col-md-3"><div class="p-2 bg-light rounded">Downstream Fan-Out: <strong>{{ c.fan_out_score }}</strong></div></div>
+          <div class="col-md-3"><div class="p-2 bg-light rounded">Occurrences: <strong>{{ c.occurrence_count }}</strong></div></div>
+        </div>
+        <div class="fw-semibold mb-1">Supporting Log Evidence:</div>
+        <ul class="list-group list-group-flush font-monospace">
+          {% for sample in c.evidence_samples %}
+            <li class="list-group-item bg-light py-1">{{ sample }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">No root-cause candidates recorded for this incident.</div></div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No incidents available yet. Ingest sample logs first.</div>
+{% endif %}
+{% endblock %}

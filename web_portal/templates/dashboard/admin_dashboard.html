@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Monitored Apps</div>
+      <div class="kpi-value text-primary">{{ total_apps }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Incidents</div>
+      <div class="kpi-value">{{ total_incidents }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Critical Active</div>
+      <div class="kpi-value text-danger">{{ critical_incidents }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Pending</div>
+      <div class="kpi-value text-warning">{{ pending_incidents }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Resolved</div>
+      <div class="kpi-value text-success">{{ resolved_incidents }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Health</div>
+      <div class="kpi-value">{{ avg_health }}%</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="enterprise-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Incident Detection Trend</span>
+        <span class="badge bg-light text-dark">Live Telemetry</span>
+      </div>
+      <div class="card-body">
+        <canvas id="incidentTrendChart" height="110"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="enterprise-card h-100">
+      <div class="card-header">Severity Distribution</div>
+      <div class="card-body">
+        <canvas id="severityDonutChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="enterprise-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Top Prioritized Incidents (WTC-IPRCR)</span>
+        <a href="{% url 'incidents' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Code</th>
+              <th>Application</th>
+              <th>Severity</th>
+              <th>Priority</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inc in recent_incidents %}
+            <tr>
+              <td class="fw-semibold"><a href="{% url 'root_cause' %}?incident_id={{ inc.id }}">{{ inc.incident_code }}</a></td>
+              <td>{{ inc.application.name }}</td>
+              <td><span class="badge {% if inc.severity == 'CRITICAL' %}bg-danger{% elif inc.severity == 'HIGH' %}bg-warning text-dark{% elif inc.severity == 'MEDIUM' %}bg-info text-dark{% else %}bg-secondary{% endif %}">{{ inc.severity }}</span></td>
+              <td class="fw-bold">{{ inc.priority_score }}/100</td>
+              <td>{{ inc.status }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No incidents recorded yet. Upload logs under Applications.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="enterprise-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>System Health Indicators</span>
+        <a href="{% url 'applications' %}" class="btn btn-sm btn-outline-primary">Manage</a>
+      </div>
+      <ul class="list-group list-group-flush small">
+        {% for app in applications %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <span class="status-dot status-{{ app.status }}"></span>
+            <strong>{{ app.name }}</strong>
+            <div class="text-muted">{{ app.environment }} &middot; {{ app.service_tier }}</div>
+          </div>
+          <div class="text-end">
+            <span class="badge bg-light text-dark border">{{ app.health_score }}%</span>
+            <div class="text-muted">{{ app.status }}</div>
+          </div>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted text-center py-4">No applications registered yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const sevData = {{ sev_counts_json|safe }};
+const trendLabels = {{ trend_labels_json|safe }};
+const trendValues = {{ trend_values_json|safe }};
+
+new Chart(document.getElementById("incidentTrendChart"), {
+  type: "line",
+  data: {
+    labels: trendLabels.length ? trendLabels : ["Today"],
+    datasets: [{
+      label: "Detected Incidents",
+      data: trendValues.length ? trendValues : [0],
+      borderColor: "#3b82f6",
+      backgroundColor: "rgba(59,130,246,0.12)",
+      fill: true,
+      tension: 0.3
+    }]
+  }
+});
+
+new Chart(document.getElementById("severityDonutChart"), {
+  type: "doughnut",
+  data: {
+    labels: Object.keys(sevData),
+    datasets: [{
+      data: Object.values(sevData),
+      backgroundColor: ["#ef4444", "#f59e0b", "#06b6d4", "#64748b"]
+    }]
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+*.log
+!sample_data/*.log
+dist/
+build/
+.pytest_cache/
+web_portal/staticfiles/

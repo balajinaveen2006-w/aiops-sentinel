@@ -1,0 +1,6 @@
+2026-12-03T09:20:00Z INFO [payment-worker] Settlement batch job_201 completed in 180ms
+2026-12-03T09:21:01Z WARNING [payment-worker] External gateway latency elevated to 2400ms
+2026-12-03T09:21:05Z ERROR [payment-worker] Upstream gateway ETIMEDOUT after 5000ms for tx_7712
+2026-12-03T09:21:09Z ERROR [payment-worker] Upstream gateway ETIMEDOUT after 5000ms for tx_7713
+2026-12-03T09:21:14Z ERROR [order-notifier] Retry storm triggered waiting on payment-worker callback HTTP 504
+2026-12-03T09:21:18Z CRITICAL [payment-worker] Circuit breaker threshold breached due to consecutive upstream timeouts

@@ -1,0 +1,88 @@
+# Render Blueprint (Pure Python Native Runtime - NO Docker)
+databases:
+  - name: aiops-sentinel-db
+    databaseName: aiops_sentinel
+    user: aiops_user
+    plan: free
+
+services:
+  - type: web
+    name: aiops-sentinel-fastapi
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-prod.txt
+    startCommand: uvicorn ai_service.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.14
+      - key: DB_ENGINE
+        value: postgresql
+      - key: DB_NAME
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: port
+      - key: SERVICE_API_TOKEN
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: web
+    name: aiops-sentinel-web
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-prod.txt && python web_portal/manage.py collectstatic --noinput && python web_portal/manage.py migrate
+    startCommand: cd web_portal && gunicorn aiops_sentinel.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.14
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DB_ENGINE
+        value: postgresql
+      - key: DB_NAME
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: aiops-sentinel-db
+          property: port
+      - key: FASTAPI_BASE_URL
+        fromService:
+          type: web
+          name: aiops-sentinel-fastapi
+          property: hostport
+      - key: SERVICE_API_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

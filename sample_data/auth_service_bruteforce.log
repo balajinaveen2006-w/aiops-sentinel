@@ -1,0 +1,8 @@
+2026-12-03T09:10:00Z INFO [auth-gateway] Token verification succeeded for usr_4012
+2026-12-03T09:10:12Z INFO [auth-gateway] Session refresh issued for usr_4019
+2026-12-03T09:11:03Z WARNING [auth-gateway] Invalid credentials attempt for usr_9910 from 192.168.44.81 HTTP 401
+2026-12-03T09:11:05Z ERROR [auth-gateway] Brute force login burst detected from 192.168.44.81 HTTP 401 unauthorized
+2026-12-03T09:11:07Z ERROR [auth-gateway] Brute force login burst detected from 192.168.44.81 HTTP 401 unauthorized
+2026-12-03T09:11:09Z ERROR [auth-gateway] Brute force login burst detected from 192.168.44.81 HTTP 401 unauthorized
+2026-12-03T09:11:12Z CRITICAL [token-service] JWT signing queue saturated due to excessive 401 auth retries
+2026-12-03T09:11:15Z ERROR [api-gateway] HTTP 403 Unauthorized gateway token rejection rate exceeded 15%

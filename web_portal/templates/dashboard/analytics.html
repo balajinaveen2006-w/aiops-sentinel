@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="kpi-card">
+      <div class="kpi-label">Mean Time To Resolution (MTTR)</div>
+      <div class="kpi-value text-primary">{{ avg_mttr }} min</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="kpi-card">
+      <div class="kpi-label">Verified Resolved Incidents</div>
+      <div class="kpi-value text-success">{{ resolved_count }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="enterprise-card">
+      <div class="card-header">Incident Severity Distribution</div>
+      <div class="card-body"><canvas id="anaSevChart" height="170"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="enterprise-card">
+      <div class="card-header">Log Level Frequency Distribution</div>
+      <div class="card-body"><canvas id="anaLogChart" height="170"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="enterprise-card">
+      <div class="card-header">Application Health Scores (%)</div>
+      <div class="card-body"><canvas id="anaHealthChart" height="170"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="enterprise-card">
+      <div class="card-header">Root Cause Category Distribution</div>
+      <div class="card-body"><canvas id="anaRcaChart" height="170"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const sevDist = {{ sev_dist_json|safe }};
+const lvlDist = {{ lvl_dist_json|safe }};
+const appNames = {{ app_names_json|safe }};
+const appHealth = {{ app_health_json|safe }};
+const rcaLabels = {{ rca_labels_json|safe }};
+const rcaValues = {{ rca_values_json|safe }};
+
+new Chart(document.getElementById("anaSevChart"), {
+  type: "bar",
+  data: { labels: Object.keys(sevDist), datasets: [{ label: "Incidents", data: Object.values(sevDist), backgroundColor: ["#ef4444","#f59e0b","#06b6d4","#64748b"] }] }
+});
+new Chart(document.getElementById("anaLogChart"), {
+  type: "bar",
+  data: { labels: Object.keys(lvlDist), datasets: [{ label: "Log Events", data: Object.values(lvlDist), backgroundColor: ["#3b82f6","#0ea5e9","#f59e0b","#ef4444"] }] }
+});
+new Chart(document.getElementById("anaHealthChart"), {
+  type: "bar",
+  data: { labels: appNames.length ? appNames : ["No Apps"], datasets: [{ label: "Health %", data: appHealth.length ? appHealth : [100], backgroundColor: "#10b981" }] },
+  options: { scales: { y: { min: 0, max: 100 } } }
+});
+new Chart(document.getElementById("anaRcaChart"), {
+  type: "pie",
+  data: { labels: rcaLabels.length ? rcaLabels : ["None"], datasets: [{ data: rcaValues.length ? rcaValues : [1], backgroundColor: ["#6366f1","#ec4899","#f59e0b","#10b981","#3b82f6"] }] }
+});
+</script>
+{% endblock %}

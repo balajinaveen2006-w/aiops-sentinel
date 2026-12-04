@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="enterprise-card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Application</label>
+        <select name="app" class="form-select form-select-sm">
+          <option value="">All Applications</option>
+          {% for app in applications %}
+            <option value="{{ app.id }}" {% if selected_app == app.id|stringformat:"s" %}selected{% endif %}>{{ app.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Level</label>
+        <select name="level" class="form-select form-select-sm">
+          <option value="">All Levels</option>
+          <option value="CRITICAL" {% if selected_level == "CRITICAL" %}selected{% endif %}>CRITICAL</option>
+          <option value="ERROR" {% if selected_level == "ERROR" %}selected{% endif %}>ERROR</option>
+          <option value="WARNING" {% if selected_level == "WARNING" %}selected{% endif %}>WARNING</option>
+          <option value="INFO" {% if selected_level == "INFO" %}selected{% endif %}>INFO</option>
+          <option value="DEBUG" {% if selected_level == "DEBUG" %}selected{% endif %}>DEBUG</option>
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Search Message / Template / Service</label>
+        <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Search errors, templates, error codes...">
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+        <a href="{% url 'log_explorer' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if top_templates %}
+<div class="enterprise-card mb-3">
+  <div class="card-header">Grouped Log Event Templates (Top Recurring Patterns)</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 small">
+      <thead class="table-light">
+        <tr><th>Template ID</th><th>Level</th><th>Normalized Pattern</th><th>Count</th></tr>
+      </thead>
+      <tbody>
+        {% for t in top_templates %}
+        <tr>
+          <td><code>{{ t.template_id }}</code></td>
+          <td><span class="badge {% if t.level == 'CRITICAL' %}bg-danger{% elif t.level == 'ERROR' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ t.level }}</span></td>
+          <td class="font-monospace">{{ t.template }}</td>
+          <td class="fw-bold">{{ t.cnt }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="enterprise-card">
+  <div class="card-header">Parsed Application Logs</div>
+  <div class="table-responsive">
+    <table class="table table-hover table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>Timestamp</th><th>App / Service</th><th>Level</th><th>Template ID</th><th>Message</th></tr>
+      </thead>
+      <tbody>
+        {% for log in page_obj %}
+        <tr>
+          <td class="text-nowrap">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+          <td><strong>{{ log.application.name }}</strong><div class="text-muted">{{ log.service_name }}</div></td>
+          <td><span class="badge {% if log.level == 'CRITICAL' %}bg-danger{% elif log.level == 'ERROR' %}bg-warning text-dark{% elif log.level == 'WARNING' %}bg-info text-dark{% else %}bg-light text-dark border{% endif %}">{{ log.level }}</span></td>
+          <td><code>{{ log.template_id }}</code></td>
+          <td class="font-monospace">{{ log.message }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">No matching log events found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-white d-flex justify-content-between align-items-center small">
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="btn-group btn-group-sm">
+      {% if page_obj.has_previous %}<a class="btn btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&app={{ selected_app }}&level={{ selected_level }}&q={{ search_query }}">Prev</a>{% endif %}
+      {% if page_obj.has_next %}<a class="btn btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&app={{ selected_app }}&level={{ selected_level }}&q={{ search_query }}">Next</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

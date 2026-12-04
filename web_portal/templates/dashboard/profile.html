@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="enterprise-card h-100">
+      <div class="card-header">Operator Profile Settings</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action_type" value="update_profile">
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-semibold">First Name</label>{{ profile_form.first_name }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Last Name</label>{{ profile_form.last_name }}</div>
+          </div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Email</label>{{ profile_form.email }}</div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-semibold">Department</label>{{ profile_form.department }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Phone</label>{{ profile_form.phone }}</div>
+          </div>
+          <div class="form-check mb-3">
+            {{ profile_form.receive_email_alerts }}
+            <label class="form-check-label small">Receive Critical Incident Alerts</label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="enterprise-card h-100">
+      <div class="card-header">Change Password</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action_type" value="change_password">
+          {{ pwd_form.as_p }}
+          <button type="submit" class="btn btn-outline-primary btn-sm">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="enterprise-card">
+  <div class="card-header">Recent Security &amp; Operations Audit Trail</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 small">
+      <thead class="table-light"><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>IP</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for a in audit_logs %}
+        <tr>
+          <td>{{ a.created_at|date:"Y-m-d H:i:s" }}</td>
+          <td>{{ a.actor.username|default:"System" }}</td>
+          <td><code>{{ a.action }}</code></td>
+          <td>{{ a.target_type }} {{ a.target_id }}</td>
+          <td>{{ a.ip_address|default:"-" }}</td>
+          <td>{{ a.details|truncatechars:70 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-3 text-muted">No audit entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

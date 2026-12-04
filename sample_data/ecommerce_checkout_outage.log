@@ -1,0 +1,11 @@
+2026-12-03T09:00:01Z INFO [api-gateway] Request req_1001 routed to checkout-service status=200 latency=24ms
+2026-12-03T09:00:15Z INFO [checkout-service] Order ord_8821 validated inventory=ok
+2026-12-03T09:01:02Z INFO [db-proxy] Active connection count 18/50
+2026-12-03T09:02:05Z WARNING [db-proxy] Connection pool utilization reached 92% (46/50 active)
+2026-12-03T09:02:08Z ERROR [db-proxy] SQLSTATE[08006] Connection pool exhausted while acquiring handle for postgres-primary 10.0.4.12:5432
+2026-12-03T09:02:11Z CRITICAL [db-proxy] Database connection pool timeout after 5000ms ECONNREFUSED on 10.0.4.12:5432
+2026-12-03T09:02:14Z ERROR [checkout-service] Failed to persist order ord_8825: upstream db-proxy connection pool exhausted
+2026-12-03T09:02:16Z ERROR [checkout-service] HTTP 500 Internal Server Error for req_1044 during checkout commit
+2026-12-03T09:02:19Z ERROR [api-gateway] Upstream ETIMEDOUT calling checkout-service/commit 10.0.4.21:8080
+2026-12-03T09:02:22Z CRITICAL [api-gateway] HTTP 502 Bad Gateway cascade detected on /api/v1/checkout
+2026-12-03T09:03:01Z INFO [api-gateway] Health check probe initiated

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="enterprise-card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Severity</label>
+        <select name="severity" class="form-select form-select-sm">
+          <option value="">All</option>
+          <option value="CRITICAL" {% if selected_severity == "CRITICAL" %}selected{% endif %}>CRITICAL</option>
+          <option value="HIGH" {% if selected_severity == "HIGH" %}selected{% endif %}>HIGH</option>
+          <option value="MEDIUM" {% if selected_severity == "MEDIUM" %}selected{% endif %}>MEDIUM</option>
+          <option value="LOW" {% if selected_severity == "LOW" %}selected{% endif %}>LOW</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All</option>
+          <option value="OPEN" {% if selected_status == "OPEN" %}selected{% endif %}>OPEN</option>
+          <option value="INVESTIGATING" {% if selected_status == "INVESTIGATING" %}selected{% endif %}>INVESTIGATING</option>
+          <option value="AWAITING_APPROVAL" {% if selected_status == "AWAITING_APPROVAL" %}selected{% endif %}>AWAITING_APPROVAL</option>
+          <option value="RESOLVED" {% if selected_status == "RESOLVED" %}selected{% endif %}>RESOLVED</option>
+          <option value="CLOSED" {% if selected_status == "CLOSED" %}selected{% endif %}>CLOSED</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Search</label>
+        <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Incident code, title, application...">
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <button class="btn btn-primary btn-sm w-100">Filter</button>
+        <a href="{% url 'incidents' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="enterprise-card">
+  <div class="card-header">Incident Queue (Sorted by WTC-IPRCR Priority Score)</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Code</th>
+          <th>Application</th>
+          <th>Title</th>
+          <th>Severity</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Update Assignment / Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inc in page_obj %}
+        <tr>
+          <td class="fw-bold"><a href="{% url 'root_cause' %}?incident_id={{ inc.id }}">{{ inc.incident_code }}</a></td>
+          <td>{{ inc.application.name }}</td>
+          <td>{{ inc.title|truncatechars:65 }}</td>
+          <td><span class="badge {% if inc.severity == 'CRITICAL' %}bg-danger{% elif inc.severity == 'HIGH' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">{{ inc.severity }}</span></td>
+          <td class="fw-bold">{{ inc.priority_score }}/100</td>
+          <td><span class="badge bg-light text-dark border">{{ inc.status }}</span></td>
+          <td>
+            <form method="post" class="d-flex gap-1 align-items-center">
+              {% csrf_token %}
+              <input type="hidden" name="incident_id" value="{{ inc.id }}">
+              <select name="severity" class="form-select form-select-sm" style="width:105px;">
+                <option value="CRITICAL" {% if inc.severity == "CRITICAL" %}selected{% endif %}>CRITICAL</option>
+                <option value="HIGH" {% if inc.severity == "HIGH" %}selected{% endif %}>HIGH</option>
+                <option value="MEDIUM" {% if inc.severity == "MEDIUM" %}selected{% endif %}>MEDIUM</option>
+                <option value="LOW" {% if inc.severity == "LOW" %}selected{% endif %}>LOW</option>
+              </select>
+              <select name="status" class="form-select form-select-sm" style="width:140px;">
+                <option value="OPEN" {% if inc.status == "OPEN" %}selected{% endif %}>OPEN</option>
+                <option value="INVESTIGATING" {% if inc.status == "INVESTIGATING" %}selected{% endif %}>INVESTIGATING</option>
+                <option value="AWAITING_APPROVAL" {% if inc.status == "AWAITING_APPROVAL" %}selected{% endif %}>AWAITING_APPROVAL</option>
+                <option value="RESOLVED" {% if inc.status == "RESOLVED" %}selected{% endif %}>RESOLVED</option>
+                <option value="CLOSED" {% if inc.status == "CLOSED" %}selected{% endif %}>CLOSED</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No incidents found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

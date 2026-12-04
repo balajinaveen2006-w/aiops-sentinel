@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4 mb-4">
+  {% if request.user.is_admin_role %}
+  <div class="col-lg-5">
+    <div class="enterprise-card h-100">
+      <div class="card-header">Register Monitored Application</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action_type" value="create_app">
+          <div class="mb-2"><label class="form-label small fw-semibold">Application Name</label>{{ app_form.name }}</div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-semibold">Environment</label>{{ app_form.environment }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Service Tier</label>{{ app_form.service_tier }}</div>
+          </div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Endpoint URL</label>{{ app_form.endpoint_url }}</div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Initial Status</label>{{ app_form.status }}</div>
+          <button type="submit" class="btn btn-primary w-100">Register Application</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="{% if request.user.is_admin_role %}col-lg-7{% else %}col-12{% endif %}">
+    <div class="enterprise-card h-100">
+      <div class="card-header">Upload Logs or Stream Raw Events for AI Analysis</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" data-loading="true">
+          {% csrf_token %}
+          <input type="hidden" name="action_type" value="upload_logs">
+          <div class="mb-2"><label class="form-label small fw-semibold">Target Application</label>{{ upload_form.application }}</div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Upload Log File (.log / .txt / .json)</label>{{ upload_form.log_file }}</div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Or Paste Raw Log Lines</label>{{ upload_form.raw_logs }}</div>
+          <button type="submit" class="btn btn-success"><i class="bi bi-cpu me-1"></i>Ingest &amp; Run 7-Agent AI Pipeline</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="enterprise-card">
+  <div class="card-header">Registered Applications &amp; API Keys</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Application</th>
+          <th>Env / Tier</th>
+          <th>Status</th>
+          <th>Health</th>
+          <th>Logs</th>
+          <th>Incidents</th>
+          <th>Ingestion API Key</th>
+          {% if request.user.is_admin_role %}<th>Action</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="fw-semibold">{{ app.name }}</td>
+          <td>{{ app.environment }} / {{ app.service_tier }}</td>
+          <td><span class="status-dot status-{{ app.status }}"></span>{{ app.status }}</td>
+          <td>{{ app.health_score }}%</td>
+          <td>{{ app.log_total }}</td>
+          <td>{{ app.incident_total }}</td>
+          <td><code>{{ app.api_key|slice:":18" }}...</code></td>
+          {% if request.user.is_admin_role %}
+          <td>
+            <a href="{% url 'rotate_api_key' app.id %}" onclick="return confirmSafeAction('Rotate API key for {{ app.name }}?')" class="btn btn-outline-secondary btn-sm">Rotate Key</a>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">No applications registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

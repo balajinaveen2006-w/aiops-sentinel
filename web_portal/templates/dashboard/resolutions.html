@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-warning small">
+  <i class="bi bi-shield-lock me-1"></i>
+  <strong>Safe Remediation Policy:</strong> AIOps Sentinel never executes OS-level destructive commands automatically. All corrective actions are restricted to an allowlisted safe catalog and require explicit Administrator authorization.
+</div>
+
+<div class="row g-3 mb-4">
+  {% for rec in recommendations %}
+  <div class="col-lg-6">
+    <div class="enterprise-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{ rec.title }}</span>
+        <span class="badge {% if rec.approval_status == 'EXECUTED' %}bg-success{% elif rec.approval_status == 'APPROVED' %}bg-primary{% elif rec.approval_status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+          {{ rec.approval_status }}
+        </span>
+      </div>
+      <div class="card-body small">
+        <div class="mb-2">
+          <strong>Incident:</strong> {{ rec.incident.incident_code }} ({{ rec.incident.application.name }}) &middot;
+          <strong>Action Code:</strong> <code>{{ rec.action_code }}</code> &middot;
+          <strong>Risk:</strong> <span class="badge bg-light text-dark border">{{ rec.risk_level }}</span>
+        </div>
+        <p>{{ rec.description }}</p>
+        <div class="fw-semibold mb-1">Step-by-Step Resolution Guide:</div>
+        <ol class="mb-3">
+          {% for step in rec.steps_json %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+
+        {% if request.user.is_admin_role and rec.approval_status in "PENDING,APPROVED" %}
+        <form method="post" class="border-top pt-3">
+          {% csrf_token %}
+          <input type="hidden" name="recommendation_id" value="{{ rec.id }}">
+          <div class="mb-2">
+            <input type="text" name="comments" class="form-control form-control-sm" placeholder="Approval note / verification comment...">
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" name="decision" value="APPROVED" onclick="this.form.execute_now.value='true'; return confirmSafeAction('Approve and safely execute {{ rec.action_code }}?')" class="btn btn-success btn-sm">
+              Approve &amp; Execute Safe Action
+            </button>
+            <button type="submit" name="decision" value="APPROVED" onclick="this.form.execute_now.value='false'" class="btn btn-outline-primary btn-sm">
+              Approve Only
+            </button>
+            <button type="submit" name="decision" value="REJECTED" onclick="this.form.execute_now.value='false'; return confirmSafeAction('Reject this recommendation?')" class="btn btn-outline-danger btn-sm">
+              Reject
+            </button>
+          </div>
+          <input type="hidden" name="execute_now" value="false">
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">No resolution recommendations pending or recorded.</div></div>
+  {% endfor %}
+</div>
+
+<div class="enterprise-card">
+  <div class="card-header">Resolution Execution &amp; Verification History</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>Incident</th><th>Action</th><th>Executed By</th><th>Status</th><th>Verified</th><th>Timestamp</th></tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td class="fw-semibold">{{ h.incident.incident_code }}</td>
+          <td><code>{{ h.action_code }}</code></td>
+          <td>{{ h.executed_by.username|default:"System" }}</td>
+          <td><span class="badge bg-success">{{ h.execution_status }}</span></td>
+          <td>{% if h.verified_resolved %}<span class="text-success fw-bold">Verified Resolved</span>{% else %}Pending Check{% endif %}</td>
+          <td>{{ h.executed_at|date:"Y-m-d H:i:s" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No remediation actions executed yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
